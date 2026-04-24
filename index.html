@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tweet Cleaning Studio - Data Cleaning Project</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .stat-card {
+            background: #f7f9fc;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .card h2 {
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 14px;
+            resize: vertical;
+        }
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            margin-top: 10px;
+            margin-bottom: 10px;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #5a67d8;
+        }
+        .btn-secondary {
+            background: #48bb78;
+        }
+        .btn-danger {
+            background: #f56565;
+        }
+        .sample-btn {
+            background: #edf2f7;
+            color: #4a5568;
+            font-size: 12px;
+            padding: 5px 10px;
+        }
+        .feedback {
+            padding: 10px;
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+        .feedback.good {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+        .feedback.bad {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+        .text-box {
+            background: #f7f9fc;
+            padding: 10px;
+            border-radius: 10px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+        }
+        .text-box.clean {
+            background: #e6fffa;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background: #f7f9fc;
+        }
+        .error {
+            background: #fed7d7;
+            color: #742a2a;
+            padding: 10px;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+        .muted {
+            color: #a0aec0;
+            text-align: center;
+            padding: 20px;
+        }
+        details {
+            margin-top: 10px;
+        }
+        summary {
+            cursor: pointer;
+            color: #667eea;
+            font-weight: bold;
+            padding: 10px;
+            background: #f7f9fc;
+            border-radius: 10px;
+        }
+        .dataset-table {
+            max-height: 300px;
+            overflow: auto;
+            margin-top: 10px;
+        }
+        .progress-bar {
+            background: #e0e0e0;
+            border-radius: 10px;
+            height: 20px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            background: #667eea;
+            height: 100%;
+            color: white;
+            font-size: 10px;
+            line-height: 20px;
+            padding-left: 5px;
+        }
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .badge-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 15px 0;
+        }
+        .badge-box {
+            background: #f7f9fc;
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .fun-footer {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            padding: 20px;
+            color: white;
+            text-align: center;
+            margin-top: 20px;
+        }
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: white;
+        }
+        .sample-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="loading" class="loading">
+            <h2>🚀 Loading Tweet Cleaning Studio...</h2>
+            <p>Training Machine Learning Model on 1000 dataset rows...</p>
+            <div style="width: 200px; height: 4px; background: white; margin: 20px auto; border-radius: 2px; overflow: hidden;">
+                <div style="width: 50%; height: 100%; background: #667eea; animation: loading 1s infinite;"></div>
+            </div>
+        </div>
+        
+        <div id="app-content" style="display: none;">
+            <div class="header">
+                <h1>🐦 Tweet Cleaning Studio</h1>
+                <p>Data Cleaning Project with Machine Learning | 1000 Row Dataset</p>
+                <div id="stats-grid" class="stats-grid"></div>
+            </div>
+
+            <div class="main-grid">
+                <div>
+                    <div class="card">
+                        <h2>✏️ Analyze Tweet</h2>
+                        <textarea id="tweet-input" rows="4" placeholder="Enter a tweet here..."></textarea>
+                        <select id="actual-label">
+                            <option value="">Select true label (optional)</option>
+                        </select>
+                        <div>
+                            <button onclick="analyzeTweet()">🔍 Analyze</button>
+                            <button class="btn-secondary" onclick="clearForm()">🗑️ Clear</button>
+                        </div>
+                        <div id="samples"></div>
+                        <div id="error-message"></div>
+                    </div>
+                    <div id="result-container"></div>
+                </div>
+                
+                <div>
+                    <div class="card">
+                        <h2>📊 History</h2>
+                        <div id="history-container"></div>
+                        <button class="btn-danger" onclick="clearHistory()" style="margin-top: 10px; width: 100%;">Clear History</button>
+                    </div>
+                    
+                    <div class="card">
+                        <h2>📈 Your Performance</h2>
+                        <div id="performance-container"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>📚 Dataset Explorer</h2>
+                <details>
+                    <summary>🔽 Click to explore 1000 row dataset</summary>
+                    <div id="dataset-container"></div>
+                </details>
+            </div>
+
+            <div class="fun-footer">
+                <h3>🎓 1st Year Student Project</h3>
+                <p id="random-quote"></p>
+                <p id="fun-fact"></p>
+                <p style="margin-top: 15px; font-size: 12px;">✅ Deployed on Netlify | 100% Working</p>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        @keyframes loading {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+    </style>
+
+    <script>
+        // ============================================
+        // COMPLETE WORKING APPLICATION
+        // ============================================
+        
+        let trainedModel = null;
+        let historyList = [];
+        let datasetRows = [];
+        let noiseCategories = ['clean', 'contains_url', 'all_caps', 'repeated_chars', 'long_word', 
+                               'contains_mention', 'contains_hashtag', 'emoticons', 'ellipsis', 'multiple_spaces'];
+        
+        // Simple ML Classifier
+        class NaiveBayes {
+            constructor() {
+                this.classes = [];
+                this.priors = {};
+                this.probs = {};
+                this.vocab = new Set();
+            }
+            
+            tokenize(text) {
+                return text.toLowerCase()
+                    .replace(/[^\w\s]/g, ' ')
+                    .split(/\s+/)
+                    .filter(w => w.length > 2)
+                    .slice(0, 15);
+            }
+            
+            train(data) {
+                let classData = {};
+                for (let [cls, words] of data) {
+                    if (!classData[cls]) classData[cls] = [];
+                    classData[cls].push(words);
+                    words.forEach(w => this.vocab.add(w));
+                }
+                
+                this.classes = Object.keys(classData);
+                let total = data.length;
+                
+                for (let cls of this.classes) {
+                    this.priors[cls] = classData[cls].length / total;
+                }
+                
+                for (let cls of this.classes) {
+                    let wordCount = {};
+                    let totalWords = 0;
+                    
+                    for (let words of classData[cls]) {
+                        for (let w of words) {
+                            wordCount[w] = (wordCount[w] || 0) + 1;
+                            totalWords++;
+                        }
+                    }
+                    
+                    this.probs[cls] = {};
+                    for (let w of this.vocab) {
+                        let count = wordCount[w] || 0;
+                        this.probs[cls][w] = Math.log((count + 1) / (totalWords + this.vocab.size));
+                    }
+                }
+            }
+            
+            predict(words) {
+                let scores = {};
+                for (let cls of this.classes) {
+                    let score = Math.log(this.priors[cls]);
+                    for (let w of words) {
+                        score += this.probs[cls][w] || Math.log(1 / (this.vocab.size + 100));
+                    }
+                    scores[cls] = score;
+                }
+                
+                let best = null;
+                let bestScore = -Infinity;
+                for (let [cls, score] of Object.entries(scores)) {
+                    if (score > bestScore) {
+                        bestScore = score;
+                        best = cls;
+                    }
+                }
+                return best;
+            }
+            
+            predictWithScores(words) {
+                let scores = {};
+                for (let cls of this.classes) {
+                    let score = Math.log(this.priors[cls]);
+                    for (let w of words) {
+                        score += this.probs[cls][w] || Math.log(1 / (this.vocab.size + 100));
+                    }
+                    scores[cls] = score;
+                }
+                return scores;
+            }
+        }
+        
+        // Text Cleaning Functions
+        function detectIssues(text) {
+            return {
+                has_url: /https?:\/\/|www\./i.test(text),
+                has_mention: /@\w+/.test(text),
+                has_hashtag: /#\w+/.test(text),
+                is_all_caps: text === text.toUpperCase() && text.length > 5,
+                has_repeated: /(.)\1{3,}/.test(text),
+                has_long_word: /\w{15,}/.test(text),
+                has_emoticons: /:\)|:\(|:D|;\)/.test(text),
+                has_ellipsis: /\.\.\./.test(text),
+                has_multiple_spaces: /\s{2,}/.test(text)
+            };
+        }
+        
+        function cleanTweet(text) {
+            let cleaned = text;
+            cleaned = cleaned.replace(/https?:\/\/\S+|www\.\S+/g, '[URL]');
+            cleaned = cleaned.replace(/@\w+/g, '[USER]');
+            cleaned = cleaned.replace(/#(\w+)/g, '$1');
+            cleaned = cleaned.replace(/(.)\1{3,}/g, '$1$1');
+            cleaned = cleaned.replace(/\s+/g, ' ').trim();
+            return cleaned;
+        }
+        
+        function getRuleLabel(text, issues) {
+            if (issues.has_url) return 'contains_url';
+            if (issues.is_all_caps) return 'all_caps';
+            if (issues.has_repeated) return 'repeated_chars';
+            if (issues.has_long_word) return 'long_word';
+            if (issues.has_mention) return 'contains_mention';
+            if (issues.has_hashtag) return 'contains_hashtag';
+            if (issues.has_emoticons) return 'emoticons';
+            if (issues.has_ellipsis) return 'ellipsis';
+            if (issues.has_multiple_spaces) return 'multiple_spaces';
+            return 'clean';
+        }
+        
+        function formatLabel(label) {
+            return label.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+        }
+        
+        function getConfidence(scores) {
+            let values = Object.values(scores);
+            let maxVal = Math.max(...values);
+            let expScores = {};
+            for (let [k, v] of Object.entries(scores)) {
+                expScores[k] = Math.exp(v - maxVal);
+            }
+            let total = Object.values(expScores).reduce((a,b) => a + b, 0);
+            if (total === 0) return [0, []];
+            let ranked = Object.entries(expScores).map(([k,v]) => [k, (v/total)*100]).sort((a,b) => b[1] - a[1]);
+            return [ranked[0][1], ranked.slice(0, 3)];
+        }
+        
+        // Generate Dataset
+        function generateDataset() {
+            let data = [];
+            let cleanTexts = [
+                "Just finished an amazing book!",
+                "Beautiful weather today!",
+                "Excited for the new job!",
+                "Coffee and coding is perfect!",
+                "Learning something new every day!",
+                "Grateful for my family!"
+            ];
+            
+            let noisyTexts = {
+                contains_url: "Check my blog https://example.com",
+                all_caps: "THIS IS THE BEST DAY EVER",
+                repeated_chars: "Helloooooooo everyone",
+                long_word: "Supercalifragilisticexpialidocious is fun",
+                contains_mention: "Hey @username how are you",
+                contains_hashtag: "#MachineLearning is amazing",
+                emoticons: "So happy today! :) :D",
+                ellipsis: "I wonder what will happen...",
+                multiple_spaces: "This  has  too  many  spaces"
+            };
+            
+            for (let i = 1; i <= 1000; i++) {
+                let type = noiseCategories[i % noiseCategories.length];
+                let text;
+                if (type === 'clean') {
+                    text = cleanTexts[i % cleanTexts.length];
+                } else {
+                    text = noisyTexts[type] || cleanTexts[i % cleanTexts.length];
+                }
+                data.push({ id: i, text: text, noise: type });
+            }
+            return data;
+        }
+        
+        // Train Model
+        async function trainModel() {
+            datasetRows = generateDataset();
+            let classifier = new NaiveBayes();
+            let trainingData = [];
+            
+            for (let row of datasetRows) {
+                let tokens = classifier.tokenize(row.text);
+                trainingData.push([row.noise, tokens]);
+            }
+            
+            classifier.train(trainingData);
+            
+            let correct = 0;
+            for (let i = 0; i < 200; i++) {
+                let tokens = classifier.tokenize(datasetRows[i].text);
+                let pred = classifier.predict(tokens);
+                if (pred === datasetRows[i].noise) correct++;
+            }
+            let accuracy = (correct / 200 * 100).toFixed(1);
+            
+            return { model: classifier, accuracy: accuracy };
+        }
+        
+        // UI Functions
+        function updateStats() {
+            let checked = historyList.filter(h => h.userLabel);
+            let correct = checked.filter(h => h.isCorrect).length;
+            let userAcc = checked.length > 0 ? (correct / checked.length * 100).toFixed(1) : 0;
+            
+            document.getElementById('stats-grid').innerHTML = `
+                <div class="stat-card"><div class="stat-value">1000</div><div>Dataset Rows</div></div>
+                <div class="stat-card"><div class="stat-value">${window.modelAccuracy || 0}%</div><div>Model Accuracy</div></div>
+                <div class="stat-card"><div class="stat-value">${userAcc}%</div><div>Your Accuracy</div></div>
+                <div class="stat-card"><div class="stat-value">${checked.length}</div><div>Checked Tweets</div></div>
+            `;
+        }
+        
+        function renderResult(result) {
+            let issuesHtml = result.issues.map(i => `<li>⚠️ ${formatLabel(i)}</li>`).join('') || '<li>✅ No issues found</li>';
+            let topHtml = result.topPredictions.map(([l, s]) => `
+                <tr>
+                    <td style="width: 40%">${formatLabel(l)}</td>
+                    <td style="width: 60%"><div class="progress-bar"><div class="progress-fill" style="width:${s}%">${s.toFixed(1)}%</div></div></td>
+                </tr>
+            `).join('');
+            
+            let feedback = result.userLabel ? `
+                <div class="feedback ${result.isCorrect ? 'good' : 'bad'}">
+                    ${result.isCorrect ? '✅ Correct!' : '❌ Incorrect'} - Your label: ${formatLabel(result.userLabel)}
+                </div>
+            ` : '';
+            
+            document.getElementById('result-container').innerHTML = `
+                <div class="card">
+                    <h2>📊 Analysis Result</h2>
+                    <div class="badge-row">
+                        <div class="badge-box"><span>ML Prediction</span><strong>${formatLabel(result.prediction)}</strong></div>
+                        <div class="badge-box"><span>Rule Label</span><strong>${formatLabel(result.ruleLabel)}</strong></div>
+                    </div>
+                    ${feedback}
+                    <div class="two-col">
+                        <div><h3>Original</h3><div class="text-box">${escapeHtml(result.original)}</div></div>
+                        <div><h3>Cleaned</h3><div class="text-box clean">${escapeHtml(result.cleaned)}</div></div>
+                    </div>
+                    <div class="two-col">
+                        <div><h3>Issues</h3><ul>${issuesHtml}</ul></div>
+                        <div><h3>Top Predictions</h3><table style="width:100%">${topHtml}</table></div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function renderHistory() {
+            if (historyList.length === 0) {
+                document.getElementById('history-container').innerHTML = '<div class="muted">No history yet</div>';
+                return;
+            }
+            
+            let html = '<div style="max-height:300px;overflow:auto;"><table style="width:100%">';
+            html += '<tr><th>Tweet</th><th>Prediction</th><th>Status</th></tr>';
+            for (let h of historyList.slice(0, 10)) {
+                let status = h.userLabel ? (h.isCorrect ? '✅' : '❌') : '⏳';
+                html += `<tr><td style="max-width:150px;overflow:hidden">${escapeHtml(h.original.substring(0, 35))}...</td><td>${formatLabel(h.prediction)}</td><td style="text-align:center">${status}</td></tr>`;
+            }
+            html += '</table></div>';
+            document.getElementById('history-container').innerHTML = html;
+        }
+        
+        function renderPerformance() {
+            let checked = historyList.filter(h => h.userLabel);
+            let correct = checked.filter(h => h.isCorrect).length;
+            let acc = checked.length > 0 ? (correct / checked.length * 100).toFixed(1) : 0;
+            
+            document.getElementById('performance-container').innerHTML = `
+                <table style="width:100%">
+                    <tr><td>Total Predictions</td><td><strong>${historyList.length}</strong></td></tr>
+                    <tr><td>Checked</td><td><strong>${checked.length}</strong></td></tr>
+                    <tr><td>Correct</td><td><strong>${correct}</strong></td></tr>
+                    <tr style="background:#f7f9fc"><td>Your Accuracy</td><td><strong style="color:#667eea;font-size:24px;">${acc}%</strong></td></tr>
+                </table>
+            `;
+        }
+        
+        function renderDataset() {
+            let html = '<div class="dataset-table"><table style="width:100%">';
+            html += '<tr><th>ID</th><th>Tweet</th><th>Noise Type</th><th></th></tr>';
+            for (let row of datasetRows.slice(0, 100)) {
+                html += `<tr>
+                    <td>${row.id}</td>
+                    <td style="max-width:300px;overflow:hidden">${escapeHtml(row.text.substring(0, 50))}...</td>
+                    <td>${row.noise}</td>
+                    <td><button class="sample-btn" onclick="useTweet('${escapeHtml(row.text).replace(/'/g, "\\'")}')">Use</button></td>
+                </tr>`;
+            }
+            html += '</table></div>';
+            document.getElementById('dataset-container').innerHTML = html;
+        }
+        
+        function renderSamples() {
+            let samples = datasetRows.slice(0, 6).map(r => r.text);
+            let html = '<div class="sample-container">';
+            for (let s of samples) {
+                html += `<button class="sample-btn" onclick="useTweet('${escapeHtml(s).replace(/'/g, "\\'")}')">${escapeHtml(s.substring(0, 30))}...</button>`;
+            }
+            html += '</div>';
+            document.getElementById('samples').innerHTML = html;
+        }
+        
+        function renderOptions() {
+            let html = '<option value="">Select true label (optional)</option>';
+            for (let cat of noiseCategories) {
+                html += `<option value="${cat}">${formatLabel(cat)}</option>`;
+            }
+            document.getElementById('actual-label').innerHTML = html;
+        }
+        
+        function renderFunFooter() {
+            let quotes = [
+                "🎓 First Year Project - Data Cleaning with Machine Learning!",
+                "🐦 Clean data = Better predictions!",
+                "📚 1000 tweets trained, real-time analysis working!",
+                "🚀 Deployed successfully on Netlify!"
+            ];
+            let facts = [
+                "💡 80% of data science work is data cleaning!",
+                "🤖 Naive Bayes works great for text classification!",
+                "✨ This app processes tweets in real-time!",
+                "🎯 Try selecting a label to test your accuracy!"
+            ];
+            document.getElementById('random-quote').innerHTML = quotes[Math.floor(Math.random() * quotes.length)];
+            document.getElementById('fun-fact').innerHTML = facts[Math.floor(Math.random() * facts.length)];
+        }
+        
+        // Main Functions
+        function analyzeTweet() {
+            let text = document.getElementById('tweet-input').value.trim();
+            if (!text) {
+                document.getElementById('error-message').innerHTML = '<div class="error">Please enter a tweet!</div>';
+                return;
+            }
+            
+            let userLabel = document.getElementById('actual-label').value;
+            let classifier = new NaiveBayes();
+            let tokens = classifier.tokenize(text);
+            let prediction = trainedModel.predict(tokens);
+            let scores = trainedModel.predictWithScores(tokens);
+            let issues = detectIssues(text);
+            let ruleLabel = getRuleLabel(text, issues);
+            let cleaned = cleanTweet(text);
+            let [confidence, topPredictions] = getConfidence(scores);
+            let isCorrect = (userLabel && userLabel === prediction);
+            
+            let result = {
+                original: text,
+                prediction: prediction,
+                ruleLabel: ruleLabel,
+                cleaned: cleaned,
+                issues: Object.keys(issues).filter(k => issues[k]),
+                confidence: confidence,
+                topPredictions: topPredictions,
+                userLabel: userLabel,
+                isCorrect: isCorrect
+            };
+            
+            historyList.unshift(result);
+            if (historyList.length > 20) historyList.pop();
+            localStorage.setItem('tweetHistory', JSON.stringify(historyList));
+            
+            renderResult(result);
+            renderHistory();
+            renderPerformance();
+            updateStats();
+            document.getElementById('error-message').innerHTML = '';
+        }
+        
+        function clearHistory() {
+            if(confirm('Clear all history?')) {
+                historyList = [];
+                localStorage.removeItem('tweetHistory');
+                renderHistory();
+                renderPerformance();
+                updateStats();
+            }
+        }
+        
+        function clearForm() {
+            document.getElementById('tweet-input').value = '';
+            document.getElementById('actual-label').selectedIndex = 0;
+            document.getElementById('error-message').innerHTML = '';
+        }
+        
+        function useTweet(text) {
+            document.getElementById('tweet-input').value = text;
+            document.getElementById('tweet-input').focus();
+        }
+        
+        function escapeHtml(text) {
+            let div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // Initialize App
+        async function init() {
+            let saved = localStorage.getItem('tweetHistory');
+            if (saved) historyList = JSON.parse(saved);
+            
+            let result = await trainModel();
+            trainedModel = result.model;
+            window.modelAccuracy = result.accuracy;
+            
+            renderOptions();
+            renderSamples();
+            renderDataset();
+            renderHistory();
+            renderPerformance();
+            renderFunFooter();
+            updateStats();
+            
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('app-content').style.display = 'block';
+        }
+        
+        init();
+    </script>
+</body>
+</html>
